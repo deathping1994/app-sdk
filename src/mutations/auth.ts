@@ -335,13 +335,13 @@ export const runnerDropoffs = gql`
 
 export const attachStoreToCustomerMutation = gql`
   ${userFragment}
-  mutation AttachStore($input: AttachStoreInput) {
-    attachStore(input: $input) {
+  mutation AttachStore($lat: Float!, $lng: Float!) {
+    migrateCustomerApp(lat: $lat, lng: $lng) {
       message
       user {
         ...User
       }
-      attachStoreError {
+      accountErrors {
         code
         field
         message

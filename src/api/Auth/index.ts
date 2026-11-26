@@ -559,13 +559,14 @@ export class AuthAPI extends ErrorListener {
     };
   };
 
-  attachStoreToCustomer = async input => {
+  attachStoreToCustomer = async ({lat, lng}) => {
     const { data, dataError } = await this.jobsManager.run(
       "auth",
       "attachStoreToCustomer",
       {
-        input,
-      }
+        lat,
+        lng,
+      },
     );
 
     const { data: userData, dataError: userDataError } =

@@ -442,9 +442,12 @@ export class AuthJobs extends JobsHandler<AuthJobsEventsValues> {
     };
   };
 
-  attachStoreToCustomer = async ({ input }) => {
+  attachStoreToCustomer = async ({lat, lng}) => {
     const { data, error } =
-      await this.apolloClientManager.attachStoreToCustomer(input);
+      await this.apolloClientManager.attachStoreToCustomer({
+        lat,
+        lng,
+      });
 
     if (error) {
       return {

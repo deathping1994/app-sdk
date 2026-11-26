@@ -516,29 +516,37 @@ export class ApolloClientManager {
     };
   };
 
-  attachStoreToCustomer = async (input: any) => {
+  attachStoreToCustomer = async ({
+    lat,
+    lng,
+  }: {
+    lat: number;
+    lng: number;
+  }) => {
     const { data, errors } = await this.client.mutate<any, any>({
       fetchPolicy: "no-cache",
       mutation: AuthMutations.attachStoreToCustomerMutation,
       variables: {
-        input,
+        lat,
+        lng,
       },
     });
-
     if (errors?.length) {
       return {
         error: errors,
       };
     }
-    if (data?.attachStore?.attachStoreError?.length) {
+    const result = data?.migrateCustomerApp;
+  
+    if (result?.accountErrors?.length) {
       return {
-        error: data.attachStore.attachStoreError,
+        error: result.accountErrors,
       };
     }
     return {
       data: {
-        user: data?.attachStore?.user,
-        message: data?.attachStore?.message,
+        user: result?.user,
+        message: result?.message,
       },
     };
   };
@@ -3160,23 +3168,25 @@ export class ApolloClientManager {
     }
   };
 
-  getCustomerDetailsWithId = async id => {
+  getCustomerDetailsWithId = async (id: string) => {
     try {
-      const { data, errors } = await this.client.query<any, any>({
+      const { data, errors } = await this.client.query({
         query: UserQueries.getUserDetailsWithId,
-        fetchPolicy: "network-only",
+        fetchPolicy: 'network-only',
         variables: {
-          id,
+          first: 1,
+          filter: {
+            customerId: [id],
+          },
         },
       });
-
       if (errors?.length) {
         return {
           error: errors,
         };
       }
       return {
-        data: data?.user,
+        data: data?.customers?.edges?.[0]?.node,
       };
     } catch (error) {
       return {
@@ -3184,7 +3194,6 @@ export class ApolloClientManager {
       };
     }
   };
-
   // Pick And Drop
   updatePickup = async ({ id, input }) => {
     try {
